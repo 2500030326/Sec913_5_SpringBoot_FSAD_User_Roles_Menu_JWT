@@ -8,11 +8,18 @@ const App = () => {
     const finput = useRef();
     const [isProgress, setIsProgress] = useState(false);
     const [errorData, setErrorData] = useState({});
+    const [roles, setRoles] = useState([]);
+    const defaultRoles = [
+        { role: 1, rolename: "User" },
+        { role: 2, rolename: "Manager" },
+        { role: 3, rolename: "Admin" }
+    ];
 
     const [signupData, setSignupData] = useState({
         fullname: "",
         phone: "",
         email: "",
+        role: "1",
         password: "",
         retypepassword: ""
     });
@@ -26,6 +33,10 @@ const App = () => {
         setTimeout(() => {finput.current?.focus();}, 0);
     }, [isSignin]);
 
+    useEffect(()=>{
+        callApi("GET", apibaseurl + "/roles", null, null, loadRolesResponse);
+    }, []);
+
     function switchWindow(){
         setIsSignIn(prev => !prev);
         setErrorData({});
@@ -38,6 +49,7 @@ const App = () => {
             fullname: "",
             phone: "",
             email: "",
+            role: "1",
             password: "",
             retypepassword: ""
         });
@@ -58,6 +70,7 @@ const App = () => {
         if(signupData.fullname === "") errors.fullname = true;
         if(signupData.phone === "") errors.phone = true;
         if(signupData.email === "") errors.email = true;
+        if(signupData.role === "") errors.role = true;
         if(signupData.password === "") errors.password = true;
         if(signupData.retypepassword === "" || signupData.password !== signupData.retypepassword) errors.retypepassword = true;
         setErrorData(errors);
@@ -89,7 +102,12 @@ const App = () => {
             return;
 
         setIsProgress(true);
-        callApi("POST", apibaseurl + "/authservice/signup", signupData, null, signupResponseHandler);
+        callApi("POST", apibaseurl + "/authservice/signup", {...signupData, role: Number(signupData.role)}, null, signupResponseHandler);
+    }
+
+    function loadRolesResponse(res){
+        if(res.code === 200)
+            setRoles(res.roles || []);
     }
 
     function signinResponseHandler(res){
@@ -109,12 +127,12 @@ const App = () => {
             fullname: "",
             phone: "",
             email: "",
+            role: "1",
             password: "",
             retypepassword: ""
         });
         finput.current?.focus();
     }
-
     return (
         <div className='app'>
             <div className='container' key={isSignin ? "signin" : "signup"}>
@@ -156,6 +174,15 @@ const App = () => {
                             <img src={imgurl + "email.png"} />
                             <input type='text' className={errorData.email ? 'error' : ''} placeholder='Enter email id' autoComplete='off' name='email' value={signupData.email} onChange={(e)=>handleSignupInput(e)} />
                         </div>
+                        <label>Role*</label>
+                        <div className='input-group'>
+                            <img src={imgurl + "user.png"} />
+                            <select className={errorData.role ? 'error' : ''} name='role' value={signupData.role} onChange={(e)=>handleSignupInput(e)}>
+                                {(roles.length > 0 ? roles : defaultRoles).map((role)=>(
+                                    <option key={role.role} value={role.role}>{role.rolename}</option>
+                                ))}
+                            </select>
+                        </div>
                         <label>Password*</label>
                         <div className='input-group'>
                             <img src={imgurl + "padlock.png"} />
@@ -171,7 +198,7 @@ const App = () => {
                         </>
                     }
                 </div>
-                <div className='container-footer'>Copyright @ 2026. All rights reserved.</div>
+                <div className='container-footer'>Copyright 2500030326 .</div>
             </div>
 
             <ProgressBar isProgress={isProgress}/>

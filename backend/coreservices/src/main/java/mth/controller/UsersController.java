@@ -41,6 +41,11 @@ public class UsersController {
 		return US.uinfo(token);
 	}
 	
+	@GetMapping("/listusers")
+	public Object listusers(@RequestHeader("Token") String token)
+	{
+		return US.listUsers(token);
+	}
 	
 	@GetMapping("/test")
 	public String testMethod()
